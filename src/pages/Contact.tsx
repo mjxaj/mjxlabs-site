@@ -25,13 +25,12 @@ export default function Contact() {
     setSubmitStatus(null);
 
     try {
-      const body = new URLSearchParams({ 'form-name': 'contact', 'bot-field': '', ...formData }).toString();
-      const response = await fetch('/__forms.html', {
+      const response = await fetch('https://formsubmit.co/ajax/hello@mjxlabs.com', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body,
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...formData, _subject: 'New MJX Labs lead: ' + formData.name, _template: 'table', _captcha: 'false' }),
       });
-      const data: any = {};
+      const data: any = await response.json().catch(() => ({}));
 
       if (response.ok) {
         setSubmitStatus({ type: 'success', message: 'Thank you for your message. We will get back to you within 24 hours.' });
