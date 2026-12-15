@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zujolt app</title>
+<meta name="claude:search" content="A clickable prototype of a consumer EV charging app for India. Drivers find working chargers across networks, see an estimated price, pay the network directly in its own app, log charges, report broken chargers and plan highway trips. Electric blue and yellow.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Zujolt">
+<meta name="theme-color" content="#2448ff">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#0a0e1a);--ink:light-dark(#0c1222,#eef1f8);--mute:light-dark(#5a6378,#98a2b8);--card:light-dark(#fff,#141a2c);--line:light-dark(#e1e5ef,#252d45);--blue:#2448ff;--blue2:light-dark(#e7ecff,#1a2350);--volt:#ffd23f;--ok:light-dark(#0a8a5a,#3ad69a);--warn:light-dark(#b25b00,#ffb054);--bad:light-dark(#c2182b,#ff6b7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;color:inherit;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+h1,h2,h3{line-height:1.05;margin:0}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center;justify-items:center;padding:28px max(4vw,16px);background:linear-gradient(160deg,var(--blue) 0 42%,var(--bg) 42%)}
+@media(min-width:980px){.stage{grid-template-columns:minmax(0,440px) 400px;justify-content:center;gap:56px;background:linear-gradient(90deg,var(--blue) 0 50%,var(--bg) 50%)}}
+.pitch{color:#fff;max-width:440px}
+.pitch h1{font-size:clamp(40px,6vw,56px);font-weight:800;letter-spacing:-.02em}
+.pitch h1 b{color:var(--volt)}
+.pitch p{font-size:17px;opacity:.9;margin:14px 0 0}
+.pitch ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.pitch li{display:flex;gap:10px;align-items:baseline}.pitch li::before{content:"";flex:none;width:10px;height:10px;border-radius:3px;background:var(--volt);transform:rotate(45deg)}
+.pitch .note{font-size:13px;opacity:.75;margin-top:18px}
+@media(max-width:979px){.pitch{text-align:left}.pitch ul{display:none}}
+body.app .pitch{display:none}body.app .stage{padding:0;display:block;background:var(--card)}
+</style>
+<div class="stage">
+<section class="pitch">
+  <h1>Zu<b>jolt</b></h1>
+  <p>Every charger in India, one app. See which chargers actually work and what a charge will cost, then pay the network directly in its own app. One tap to hand over.</p>
+  <ul><li>Reliability score from real driver check-ins</li><li>Estimated cost and time before you drive there</li><li>Pay the network directly: Statiq, Tata Power, ChargeZone, Jio-bp and more</li><li>Log every charge and see your monthly spend</li><li>Highway trip planner that opens in Google Maps</li></ul>
+  <p class="note">Prototype with sample Pune chargers and approximate prices. Payment happens in each network’s own app. Working name; brand can change.</p>
+</section>
+
+<style>
+.phone{width:100%;max-width:400px;height:800px;background:var(--card);border:10px solid light-dark(#0c1222,#2a3350);border-radius:44px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(10,14,40,.55);display:flex;flex-direction:column;position:relative}
+@media(max-width:440px){.phone{border-width:6px;border-radius:32px;height:calc(100vh - 40px);min-height:640px}}
+body.app .phone{max-width:none;height:100%;min-height:0;border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top)}
+.bar{display:flex;justify-content:space-between;padding:10px 22px 2px;font-size:13px;font-weight:700}body.app .bar{display:none}
+.scr{flex:1;overflow-y:auto;padding:6px 16px 20px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{border-radius:0;font-size:12px;font-weight:700;color:var(--mute);display:grid;justify-items:center;gap:2px;padding:8px 0 10px;min-height:56px}
+.nav svg{width:22px;height:22px}
+.nav button[aria-current=true]{color:var(--blue)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 0 10px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em}.logo b{color:var(--blue)}
+.pill{background:var(--blue2);color:var(--blue);font-weight:800;font-size:13px;padding:6px 10px;border-radius:999px}
+.car{background:var(--blue);color:#fff;border-radius:22px;padding:16px;display:grid;gap:10px}
+.car .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.batt{height:12px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}.batt i{display:block;height:100%;background:var(--volt);border-radius:6px}
+.car select{font:inherit;font-size:16px;font-weight:700;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;min-height:40px;padding:0 8px;max-width:100%}
+.car select option{color:#0c1222}
+.search{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:0 12px;margin-top:14px}
+.search input{flex:1;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);min-height:46px;outline:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;min-height:38px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 2px;border-bottom:1px solid var(--line);text-align:left;width:100%;border-radius:0}
+.plug{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--blue2);color:var(--blue);font-weight:800;font-size:12px;line-height:1.1;text-align:center}
+.ch b{display:block}.ch .p{text-align:right;font-weight:800}
+.st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;display:inline-block}
+.st.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.st.busy{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.st.off{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.rel{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+.rel i{display:inline-block;width:34px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
+.rel i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--ok)}
+.back{color:var(--blue);padding:0;font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}.kv:last-child{border:0}
+.box{background:var(--bg);border-radius:18px;padding:14px;margin:12px 0}
+.big{font-size:40px;font-weight:800;line-height:1}
+.cta{width:100%;background:var(--blue);color:#fff;font-weight:800;font-size:17px;min-height:54px;border-radius:16px}
+.cta.alt{background:var(--bad)}.cta.ghost{background:var(--blue2);color:var(--blue)}
+.cta[disabled]{opacity:.45}
+input[type=range]{width:100%;accent-color:var(--blue);height:44px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--bg);border-radius:14px;padding:12px}.tile b{font-size:22px;display:block}
+.ring{width:210px;height:210px;margin:10px auto;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.pulse{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.4}}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tags span{font-size:12px;font-weight:600;background:var(--bg);padding:4px 10px;border-radius:999px}
+.rev{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.rev:last-child{border:0}
+.stars{display:flex;gap:6px}.stars button{background:var(--bg);font-weight:800;min-width:44px;padding:0}
+.stars button[aria-pressed=true]{background:var(--volt);color:#0c1222}
+.banner{border-radius:18px;padding:14px;display:grid;gap:4px}
+.banner.ok{background:color-mix(in srgb,var(--ok) 14%,transparent)}.banner.bad{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.plus{background:linear-gradient(135deg,#0c1222,#2448ff);color:#fff;border-radius:22px;padding:18px;display:grid;gap:8px}
+.plus b.y{color:var(--volt)}
+.stop{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--blue);margin:4px auto 0;box-shadow:0 0 0 4px var(--blue2)}
+.dot.end{background:var(--ink)}
+.leg{border-left:2px dashed var(--line);margin-left:13px;padding:2px 0 2px 22px;font-size:13px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--bg);padding:4px;border-radius:14px;margin:10px 0}
+.seg button{min-height:40px;font-weight:700;font-size:14px}.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.toast{position:absolute;left:16px;right:16px;bottom:76px;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:600;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+a.lnk{color:var(--blue);font-weight:700;text-decoration:none}
+</style>
+<section class="phone" aria-label="Zujolt app">
+  <div class="bar"><span id="clock">9:41</span><span>5G · 86%</span></div>
+  <div class="scr" id="scr"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <nav class="nav">
+    <button data-nav="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Charge</button>
+    <button data-nav="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg>Trips</button>
+    <button data-nav="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Activity</button>
+    <button data-nav="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Account</button>
+  </nav>
+</section>
+</div>
+
+
+<script>
+{
+const GST=.18,EFF={DC:.92,AC:.88};
+const $=id=>document.getElementById(id);
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(window.Capacitor||navigator.standalone||matchMedia('(display-mode: standalone)').matches||/[?&]app\b/.test(location.search)||innerWidth<520)document.body.classList.add('app');
+
+// Charging networks. Payment and charging happen in each network's own app.
+const PS=q=>'https://play.google.com/store/search?q='+encodeURIComponent(q)+'&c=apps';
+const OPS={
+ 'Statiq':{ios:'https://apps.apple.com/in/app/id1520534378',and:'https://play.google.com/store/apps/details?id=com.statiq',app:'Statiq'},
+ 'Tata Power':{ios:'https://apps.apple.com/in/app/id1496350476',and:PS('Tata Power EZ Charge'),app:'Tata Power EZ Charge',help:'1800 833 2233'},
+ 'ChargeZone':{ios:'https://apps.apple.com/in/app/id1627426498',and:'https://play.google.com/store/apps/details?id=com.chargezone',app:'ChargeZone'},
+ 'Jio-bp pulse':{ios:'https://apps.apple.com/in/app/id1600465639',and:PS('Jio-bp pulse Charge'),app:'Jio-bp pulse Charge'},
+ 'Kazam':{ios:'https://apps.apple.com/in/app/id1563868545',and:PS('Kazam EV Charging'),app:'Kazam EV'},
+ 'Zeon':{ios:'https://apps.apple.com/in/app/id1539882735',and:'https://play.google.com/store/apps/details?id=com.namp.zeon',app:'Zeon Charging'},
+ 'Bolt.Earth':{ios:'https://apps.apple.com/in/app/id1541141946',and:'https://play.google.com/store/apps/details?id=com.revos.bolt.android',app:'Bolt.Earth'}
+};
+const isAnd=/android/i.test(navigator.userAgent);
+const opLink=op=>{const o=OPS[op];return o?(isAnd?o.and:o.ios):'#'};
+
+const cars=[{id:'nexon',name:'Tata Nexon EV',kwh:40,range:6.5,batt:28},{id:'punch',name:'Tata Punch EV',kwh:35,range:6.8,batt:44},{id:'windsor',name:'MG Windsor EV',kwh:38,range:7,batt:19},{id:'creta',name:'Hyundai Creta Electric',kwh:51,range:6.6,batt:52}];
+const chargers=[
+ {id:1,op:'Statiq',name:'Phoenix Marketcity P2',area:'Viman Nagar',km:2.1,type:'DC',kw:60,rate:19,st:'ok',rel:97,am:['Mall','Food court','Washroom'],q:'Phoenix Marketcity Viman Nagar Pune'},
+ {id:2,op:'Tata Power',name:'Magarpatta Gate 4',area:'Hadapsar',km:3.4,type:'DC',kw:30,rate:18,st:'ok',rel:94,am:['Cafe','24x7'],q:'Magarpatta City Hadapsar Pune'},
+ {id:3,op:'ChargeZone',name:'Kharadi IT Park',area:'Kharadi',km:1.2,type:'DC',kw:120,rate:23,st:'busy',rel:91,am:['Covered parking','Cafe'],q:'EON IT Park Kharadi Pune'},
+ {id:4,op:'Jio-bp pulse',name:'Nagar Road fuel station',area:'Wadgaon Sheri',km:4.0,type:'DC',kw:60,rate:21,st:'ok',rel:96,am:['24x7','Washroom','Snacks'],q:'Jio-bp Nagar Road Wadgaon Sheri Pune'},
+ {id:5,op:'Kazam',name:'Amanora Mall basement',area:'Hadapsar',km:5.2,type:'AC',kw:7.4,rate:12,st:'ok',rel:89,am:['Mall','Cinema'],q:'Amanora Mall Hadapsar Pune'},
+ {id:6,op:'Zeon',name:'Mumbai–Pune Expressway food mall',area:'Khalapur',km:58,type:'DC',kw:120,rate:24,st:'ok',rel:93,am:['Food mall','Washroom','24x7'],q:'Food Mall Mumbai Pune Expressway Khalapur'},
+ {id:7,op:'Bolt.Earth',name:'Undri society hub',area:'Undri',km:9.8,type:'AC',kw:3.3,rate:10,st:'off',rel:62,am:['Residential'],q:'Undri Pune'}
+];
+const reviews={1:[['Rohit S.','Worked first time, 60 kW real speed.'],['Megha P.','Parking fee waived with charging.']],2:[['Kunal D.','Slow after 80%, otherwise fine.']],3:[['Aditi R.','Fastest in Kharadi, but queue at 6 pm.']],4:[['Sagar M.','Clean and always on.']],5:[['Neha K.','Good for a 2-hour movie top-up.']],6:[['Vikram J.','Lifesaver on the expressway.']],7:[['Farhan A.','Showed offline when I reached.']]};
+const trips={
+ goa:{name:'Pune → Goa',to:'Panaji, Goa',km:450,hrs:'9 h 20 m',stops:[['Kolhapur, Zeon NH48','Zeon',230,'DC 120 kW',22,24,'Kolhapur'],['Belagavi, Tata Power','Tata Power',95,'DC 60 kW',18,19,'Belagavi'],['Panaji','',125,'Arrive',0,0]]},
+ mumbai:{name:'Pune → Mumbai',to:'Bandra Kurla Complex, Mumbai',km:150,hrs:'3 h 10 m',stops:[['Khalapur food mall, Zeon','Zeon',58,'DC 120 kW',12,24,'Food Mall Khalapur'],['Bandra Kurla Complex','',92,'Arrive',0,0]]},
+ nashik:{name:'Pune → Nashik',to:'Nashik',km:210,hrs:'4 h 40 m',stops:[['Sangamner, Statiq','Statiq',140,'DC 60 kW',16,20,'Sangamner'],['Nashik city','',70,'Arrive',0,0]]}
+};
+
+let st={view:'home',ci:0,f:'all',q:'',ch:null,target:80,trip:'goa',fav:new Set([1]),log:[],cur:null};
+try{const s=JSON.parse(localStorage.getItem('zj2')||'{}');if(s.ci!=null)st.ci=s.ci;if(s.log)st.log=s.log;if(s.fav)st.fav=new Set(s.fav);if(s.cur)st.cur=s.cur}catch(e){}
+const save=()=>{try{localStorage.setItem('zj2',JSON.stringify({ci:st.ci,log:st.log,fav:[...st.fav],cur:st.cur}))}catch(e){}};
+const scr=$('scr');
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
+const maps=c=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.q);
+const byId=id=>chargers.find(c=>c.id===id);
+
+function curBanner(){
+ if(!st.cur)return'';const c=byId(st.cur.id);
+ return `<button class="banner ok" id="curb" style="width:100%;text-align:left;margin-top:8px"><b>Charging at ${esc(c.name)}?</b><span class="small">Started in the ${esc(OPS[c.op].app)} app. Tap when you’re done to log it.</span></button>`;
+}
+function home(){
+ const car=cars[st.ci],f=st.f,q=st.q.toLowerCase();
+ let L=chargers.filter(c=>(f==='all'||(f==='fast'&&c.type==='DC'&&c.kw>=60)||(f==='free'&&c.st==='ok')||(f==='fav'&&st.fav.has(c.id))||f==='cheap')&&(!q||(c.name+c.area+c.op).toLowerCase().includes(q)));
+ L=f==='cheap'?L.filter(c=>c.st!=='off').sort((a,b)=>a.rate-b.rate):L.sort((a,b)=>(a.st==='off')-(b.st==='off')||a.km-b.km);
+ scr.innerHTML=`<div class="top"><span class="logo">Zu<b>jolt</b></span><span class="pill">Pune</span></div>
+ ${curBanner()}
+ <div class="car"><div class="row"><select id="cs" aria-label="Your car">${cars.map((c,i)=>`<option value="${i}"${i===st.ci?' selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+ <div class="row"><b style="font-size:30px">${car.batt}%</b><span class="small" style="opacity:.85">~${Math.round(car.batt/100*car.kwh*car.range)} km range</span></div><div class="batt"><i style="width:${car.batt}%"></i></div></div>
+ <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--mute)"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Search area, mall, network" value="${esc(st.q)}" aria-label="Search chargers"></label>
+ <div class="chips">${[['all','Near me'],['free','Free now'],['cheap','Cheapest'],['fast','Fast 60 kW+'],['fav','Saved']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+ <div id="list">${L.map(row).join('')||'<p class="mute" style="padding:20px 0">No chargers match. Try another filter.</p>'}</div>
+ <p class="small mute" style="margin-top:10px">Sample chargers and approximate prices. You pay the network directly in its own app; the final price is the one it shows.</p>`;
+ $('cs').onchange=e=>{st.ci=+e.target.value;save();home()};
+ $('q').oninput=e=>{st.q=e.target.value;const p=e.target.selectionStart;home();const i=$('q');i.focus();i.setSelectionRange(p,p)};
+ scr.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{st.f=b.dataset.f;home()});
+ scr.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{st.ch=byId(+b.dataset.ch);st.target=80;go('detail')});
+ if($('curb'))$('curb').onclick=()=>go('done');
+}
+const row=c=>`<button class="ch" data-ch="${c.id}"><span class="plug">${c.type}<br>${c.kw}kW</span>
+ <span><b>${esc(c.name)}</b><span class="small mute">${esc(c.op)} · ${c.km} km · ${esc(c.area)}</span><br>
+ <span class="st ${c.st}">${c.st==='ok'?'Available':c.st==='busy'?'Busy now':'Offline'}</span> <span class="rel"><i style="--w:${c.rel}%"></i>${c.rel}%</span></span>
+ <span class="p">₹${c.rate}<span class="small mute" style="display:block;font-weight:500">/unit</span></span></button>`;
+
+function est(c,car,t){const kwh=Math.max(0,(t-car.batt)/100*car.kwh/EFF[c.type]),pk=Math.min(c.kw,c.type==='DC'?55:7.2)*.9;return{kwh,total:kwh*c.rate*(1+GST),mins:kwh/pk*60*(t>80?1.25:1)}}
+function detail(){
+ const c=st.ch,car=cars[st.ci],e=est(c,car,st.target),o=OPS[c.op];
+ scr.innerHTML=`<div class="top"><button class="back" id="bk">‹ Back</button><button class="pill" id="fv">${st.fav.has(c.id)?'Saved':'Save'}</button></div>
+ <h2 style="font-size:26px">${esc(c.name)}</h2>
+ <p class="small mute" style="margin:4px 0 0">${esc(c.op)} · ${esc(c.area)} · ${c.km} km</p>
+ <div class="tags"><span>${c.type} ${c.kw} kW</span><span>CCS2</span>${c.am.map(a=>`<span>${esc(a)}</span>`).join('')}</div>
+ <p style="margin:6px 0"><span class="st ${c.st}">${c.st==='ok'?'Available now':c.st==='busy'?'Busy right now':'Offline · reported 40 min ago'}</span> <span class="rel"><i style="--w:${c.rel}%"></i>${c.rel}% of check-ins worked (30 days)</span></p>
+ <div class="box"><label for="tg" class="small mute">Charge from ${car.batt}% to <b id="tv" style="color:var(--ink)">${st.target}%</b></label>
+  <input type="range" id="tg" min="${Math.min(100,Math.ceil((car.batt+5)/5)*5)}" max="100" step="5" value="${st.target}">
+  <div class="g2"><div class="tile"><span class="small mute">Estimated cost</span><b id="eT">${fmt(e.total)}</b><span class="small mute">incl. GST, approx.</span></div>
+  <div class="tile"><span class="small mute">Time</span><b id="eM">~${Math.round(e.mins)} min</b><span class="small mute" id="eK">${e.kwh.toFixed(1)} units</span></div></div></div>
+ <div class="kv"><span class="mute">Approx. rate</span><b>₹${c.rate}/unit + GST</b></div>
+ <div class="kv"><span class="mute">You pay</span><b>${esc(c.op)} directly</b></div>
+ <div class="kv"><span class="mute">Pay and start in</span><b>${esc(o.app)} app</b></div>
+ <div class="box small" style="margin-top:12px"><b>How it works</b><br>1. Drive there with Google Maps.<br>2. Open the ${esc(o.app)} app, scan the charger QR, pay and start.<br>3. Come back here and tap “Log this charge” so other drivers know it worked.</div>
+ <div style="display:grid;gap:10px;margin-top:14px">
+  <a class="cta lnk" id="pay" style="display:grid;place-items:center;color:#fff" href="${opLink(c.op)}" target="_blank" rel="noopener"${c.st==='off'?' aria-disabled="true"':''}>Pay & start in ${esc(o.app)}</a>
+  <a class="cta ghost lnk" style="display:grid;place-items:center" href="${maps(c)}" target="_blank" rel="noopener">Navigate with Google Maps</a>
+  <button class="cta ghost" id="lg">Log this charge</button></div>
+ ${c.st==='off'?'<p class="small" style="color:var(--bad);margin:8px 0 0">Drivers report this charger offline. Pick another nearby.</p>':''}
+ <h3 style="font-size:18px;margin:20px 0 4px">Recent check-ins</h3>${(reviews[c.id]||[]).map(([n,t])=>`<div class="rev"><b>${esc(n)}</b> <span class="mute">${esc(t)}</span></div>`).join('')}`;
+ $('bk').onclick=()=>go('home');
+ $('fv').onclick=()=>{st.fav.has(c.id)?st.fav.delete(c.id):st.fav.add(c.id);save();detail()};
+ $('tg').oninput=ev=>{st.target=+ev.target.value;const e=est(c,car,st.target);$('tv').textContent=st.target+'%';$('eT').textContent=fmt(e.total);$('eM').textContent='~'+Math.round(e.mins)+' min';$('eK').textContent=e.kwh.toFixed(1)+' units'};
+ $('pay').onclick=ev=>{if(c.st==='off'){ev.preventDefault();toast('This charger is offline. Try another.');return}st.cur={id:c.id,t:Date.now(),from:car.batt,target:st.target};save();setTimeout(()=>{if(st.view==='detail')go('home')},400)};
+ $('lg').onclick=()=>{st.cur={id:c.id,t:Date.now(),from:car.batt,target:st.target};save();go('done')};
+}
+
+function done(){
+ const cur=st.cur;if(!cur){go('home');return}
+ const c=byId(cur.id),car=cars[st.ci],e=est(c,{...car,batt:cur.from},cur.target);
+ scr.innerHTML=`<div class="top"><button class="back" id="bk">‹ Back</button></div>
+ <h2 style="font-size:24px">How did it go?</h2>
+ <p class="small mute" style="margin:4px 0 12px">${esc(c.op)} · ${esc(c.name)}</p>
+ <div style="display:grid;gap:10px"><button class="cta" data-ok="1">It worked</button><button class="cta alt" data-ok="0">It didn’t work</button></div>
+ <div id="form"></div>`;
+ $('bk').onclick=()=>go('home');
+ scr.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{
+  const ok=b.dataset.ok==='1';
+  $('form').innerHTML=ok?`<div class="box" style="margin-top:14px"><label class="small mute" for="u">Units (kWh), from the ${esc(OPS[c.op].app)} receipt</label>
+   <input id="u" inputmode="decimal" value="${e.kwh.toFixed(1)}" style="width:100%;font:inherit;font-size:20px;font-weight:800;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin-top:6px">
+   <label class="small mute" for="a" style="display:block;margin-top:10px">Amount you paid (₹)</label>
+   <input id="a" inputmode="decimal" value="${Math.round(e.total)}" style="width:100%;font:inherit;font-size:20px;font-weight:800;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin-top:6px">
+   <label class="small mute" for="b" style="display:block;margin-top:10px">Battery now (%)</label>
+   <input id="b" inputmode="numeric" value="${cur.target}" style="width:100%;font:inherit;font-size:20px;font-weight:800;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);margin-top:6px"></div>
+   <button class="cta" id="sv">Save charge</button>`
+  :`<div class="box" style="margin-top:14px"><span class="small mute">What happened?</span><div class="chips" style="flex-wrap:wrap">${['Charger offline','Payment failed','Started then stopped','Slow speed','Spot blocked'].map(r=>`<button class="chip" data-why="${r}" aria-pressed="false">${r}</button>`).join('')}</div>
+   <p class="small mute" style="margin:8px 0 0">If you were charged, ask ${esc(c.op)} for a refund in their app${OPS[c.op].help?' or call '+OPS[c.op].help:''}.</p></div>
+   <button class="cta" id="sv">Report and find another charger</button>`;
+  let why='';scr.querySelectorAll('[data-why]').forEach(x=>x.onclick=()=>{why=x.dataset.why;scr.querySelectorAll('[data-why]').forEach(y=>y.setAttribute('aria-pressed',y===x))});
+  $('sv').onclick=()=>{
+   const when=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+   if(ok){const u=Math.max(0,parseFloat($('u').value)||0),a=Math.max(0,parseFloat($('a').value)||0),bt=Math.min(100,Math.max(0,parseInt($('b').value)||car.batt));
+    st.log.unshift({name:c.name,op:c.op,when,u,total:a,ok:true});car.batt=bt;c.rel=Math.min(99,c.rel+1);st.cur=null;save();toast('Saved. Thanks for confirming this charger works.');go('activity')}
+   else{st.log.unshift({name:c.name,op:c.op,when,u:0,total:0,ok:false,why:why||'Didn’t work'});c.rel=Math.max(40,c.rel-3);if(why==='Charger offline')c.st='off';st.cur=null;save();toast('Reported. We’ve warned other drivers.');st.f='free';go('home')}
+  };
+ });
+}
+
+function tripsV(){
+ const t=trips[st.trip],car=cars[st.ci];
+ const tot=t.stops.reduce((a,s)=>a+s[4]*s[5]*1.18,0),mins=t.stops.reduce((a,s)=>a+(s[4]?Math.round(s[4]/50*60)+5:0),0);
+ const way=t.stops.filter(s=>s[4]).map(s=>s[6]+', India').join('|');
+ const route='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent('Pune')+'&destination='+encodeURIComponent(t.to)+'&waypoints='+encodeURIComponent(way)+'&travelmode=driving';
+ scr.innerHTML=`<div class="top"><span class="logo">Trip planner</span></div>
+ <div class="seg">${Object.entries(trips).map(([k,v])=>`<button data-t="${k}" aria-pressed="${st.trip===k}">${esc(v.name.split('→ ')[1])}</button>`).join('')}</div>
+ <div class="box"><b style="font-size:20px">${esc(t.name)}</b><div class="small mute">${t.km} km · ${t.hrs} driving · ${esc(car.name)} from ${car.batt<60?'80':car.batt}%</div>
+ <div class="g2" style="margin-top:10px"><div class="tile"><span class="small mute">Charging cost</span><b>~${fmt(tot)}</b></div><div class="tile"><span class="small mute">Charging time</span><b>${mins} min</b></div></div></div>
+ <div class="stop"><span class="dot"></span><span><b>Pune, home</b><div class="small mute">Leave with 80% or more</div></span><span></span></div>
+ ${t.stops.map(s=>`<div class="leg">${s[2]} km</div><div class="stop"><span class="dot${s[4]?'':' end'}"></span><span><b>${esc(s[0])}</b><div class="small mute">${s[4]?esc(s[3])+' · add '+s[4]+' units · ~'+(Math.round(s[4]/50*60)+5)+' min':'Destination'}</div>${s[1]?`<a class="lnk small" href="${opLink(s[1])}" target="_blank" rel="noopener">Pay in ${esc(OPS[s[1]].app)} ›</a>`:''}</span><span style="font-weight:800">${s[4]?'~'+fmt(s[4]*s[5]*1.18):''}</span></div>`).join('')}
+ <div style="margin-top:14px;display:grid;gap:10px"><a class="cta lnk" style="display:grid;place-items:center;color:#fff" href="${route}" target="_blank" rel="noopener">Open route in Google Maps</a><button class="cta ghost" id="sh">Share trip on WhatsApp</button></div>
+ <p class="small mute">Stops chosen for reliability, then price. Sample route data; costs are estimates paid to each network.</p>`;
+ scr.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.trip=b.dataset.t;tripsV()});
+ $('sh').onclick=()=>{const txt=t.name+' EV trip: '+t.stops.filter(s=>s[4]).map(s=>s[0]).join(' → ')+'. Route: '+route;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener')};
+}
+function activity(){
+ const okL=st.log.filter(s=>s.ok),spent=okL.reduce((a,s)=>a+s.total,0),units=okL.reduce((a,s)=>a+s.u,0),bad=st.log.length-okL.length;
+ scr.innerHTML=`<div class="top"><span class="logo">Activity</span></div>
+ <div class="g2"><div class="tile"><span class="small mute">Spent on charging</span><b>${fmt(spent)}</b></div><div class="tile"><span class="small mute">Units</span><b>${units.toFixed(0)} kWh</b></div><div class="tile"><span class="small mute">Saved vs petrol</span><b>${fmt(Math.max(0,units*6.5*(105/15)-spent))}</b></div><div class="tile"><span class="small mute">Problems reported</span><b>${bad}</b></div></div>
+ <h3 style="font-size:18px;margin:18px 0 4px">Your charges</h3>
+ ${st.log.length?st.log.map(s=>`<div class="ch" style="cursor:default"><span class="plug">${s.ok?'kWh':'!'}</span><span><b>${esc(s.name)}</b><span class="small mute">${esc(s.when)} · ${s.ok?s.u.toFixed(1)+' units · ':''}paid to ${esc(s.op)}</span>${s.ok?'':`<br><span class="st off">${esc(s.why)}</span>`}</span><span class="p">${s.ok?fmt(s.total):'—'}</span></div>`).join(''):'<p class="mute">No charges yet. After you charge, tap “Log this charge” on the charger page.</p>'}
+ <p class="small mute">Petrol comparison assumes 15 km/l at ₹105/l and 6.5 km per unit. Saved only on this phone.</p>`;
+}
+function account(){
+ scr.innerHTML=`<div class="top"><span class="logo">Account</span></div>
+ <h3 style="font-size:18px;margin:6px 0 4px">Charging network apps</h3>
+ <p class="small mute" style="margin:0 0 6px">You pay each network in its own app. Install the ones you use so paying takes one tap.</p>
+ ${Object.entries(OPS).map(([k,o])=>`<a class="kv lnk" style="color:inherit" href="${opLink(k)}" target="_blank" rel="noopener"><span>${esc(o.app)}</span><b style="color:var(--blue)">Get app ›</b></a>`).join('')}
+ <h3 style="font-size:18px;margin:18px 0 4px">My car</h3>
+ ${cars.map((c,i)=>`<button class="kv" style="width:100%;border-radius:0;padding:12px 0" data-car="${i}"><span>${esc(c.name)} <span class="small mute">${c.kwh} kWh</span></span><b style="color:var(--blue)">${i===st.ci?'Selected':''}</b></button>`).join('')}
+ <h3 style="font-size:18px;margin:18px 0 4px">Help</h3>
+ <a class="kv lnk" style="color:inherit" href="https://wa.me/919226167634?text=${encodeURIComponent('Hi Zujolt, I need help with a charger')}" target="_blank" rel="noopener"><span>Chat with Zujolt on WhatsApp</span><b>›</b></a>
+ <button class="kv" style="width:100%;border-radius:0;padding:12px 0" id="clr"><span>Clear my charge history</span><b>›</b></button>
+ <p class="small mute">Zujolt doesn’t take payments yet. Refunds and invoices come from the network you paid.</p>`;
+ scr.querySelectorAll('[data-car]').forEach(b=>b.onclick=()=>{st.ci=+b.dataset.car;save();account()});
+ $('clr').onclick=()=>{if(!st.log.length){toast('Nothing to clear.');return}if($('clr').dataset.sure){st.log=[];save();toast('History cleared.');account()}else{$('clr').dataset.sure=1;$('clr').querySelector('span').textContent='Tap again to clear '+st.log.length+' charges'}};
+}
+
+const views={home,detail,done,trips:tripsV,activity,account};
+function go(v){st.view=v;views[v]();scr.scrollTop=0;const n={detail:'home',done:'home'}[v]||v;document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===n))}
+document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.cur&&st.view==='home')home()});
+const tick=()=>{const d=new Date();$('clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};tick();setInterval(tick,30000);
+home();
+}
+</script>
+</body>
+</html>
